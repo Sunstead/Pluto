@@ -125,8 +125,9 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
    Jupiter's channel uses `https://ntfy.$PUBLIC_DOMAIN`, topic `helion-jupiter`,
    token `NTFY_JUPITER_TOKEN`.
 7. **Phone:** in the ntfy app, add the user `phone` on server
-   `https://ntfy.$PUBLIC_DOMAIN`, and subscribe to `helion-jupiter` and
-   `helion-pluto` there.
+   `https://ntfy.$PUBLIC_DOMAIN`, and subscribe to `helion-jupiter`,
+   `helion-pluto` and `helion-jupiter-ups` (Jupiter's power cuts, from its
+   UPS script: Jupiter's `docs/POWER.md`) there.
 
 Rebuilding means doing the same again. Nothing on the old machine needs
 saving: certificates are re-issued, CrowdSec re-learns, and ntfy's accounts
