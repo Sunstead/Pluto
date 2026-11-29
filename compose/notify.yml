@@ -26,11 +26,15 @@ services:
       NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
       NTFY_AUTH_DEFAULT_ACCESS: deny-all
       # Accounts are declared here and applied at every start. `phone` reads
-      # every helion-* topic; each agent may only publish to its own, by
-      # token, so a token that leaks from one node can't speak for the other.
-      NTFY_AUTH_USERS: "phone:${NTFY_PHONE_HASH}:user,jupiter:${NTFY_JUPITER_HASH}:user,pluto:${NTFY_PLUTO_HASH}:user"
-      NTFY_AUTH_ACCESS: "phone:helion-*:read-only,jupiter:helion-jupiter:write-only,pluto:helion-pluto:write-only"
-      NTFY_AUTH_TOKENS: "jupiter:${NTFY_JUPITER_TOKEN}:helion-agent,pluto:${NTFY_PLUTO_TOKEN}:helion-agent"
+      # every helion-* topic; each sender may only publish to its own, by
+      # token, so a token that leaks from one can't speak for another. The
+      # senders are the two agents, and `jupiter-ups`: Jupiter's power-cut
+      # messages from its UPS script (Jupiter's docs/POWER.md). Its variables
+      # are required, so a .env without them stops Compose before ntfy is
+      # recreated with a broken account.
+      NTFY_AUTH_USERS: "phone:${NTFY_PHONE_HASH}:user,jupiter:${NTFY_JUPITER_HASH}:user,pluto:${NTFY_PLUTO_HASH}:user,jupiter-ups:${NTFY_JUPITER_UPS_HASH:?set NTFY_JUPITER_UPS_HASH in .env}:user"
+      NTFY_AUTH_ACCESS: "phone:helion-*:read-only,jupiter:helion-jupiter:write-only,pluto:helion-pluto:write-only,jupiter-ups:helion-jupiter-ups:write-only"
+      NTFY_AUTH_TOKENS: "jupiter:${NTFY_JUPITER_TOKEN}:helion-agent,pluto:${NTFY_PLUTO_TOKEN}:helion-agent,jupiter-ups:${NTFY_JUPITER_UPS_TOKEN:?set NTFY_JUPITER_UPS_TOKEN in .env}:ups"
       # No web app: the phone app is the only reader.
       NTFY_WEB_ROOT: disable
       TZ: ${TZ:-Etc/UTC}

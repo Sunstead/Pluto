@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Pluto is the public edge for the homelab: an OVH VPS (Debian 13) that answers
 for `*.$PUBLIC_DOMAIN`, filters traffic with CrowdSec, and proxies it to Caddy
 on Jupiter over the tailnet. It also runs ntfy (`ntfy.$PUBLIC_DOMAIN`) for both
-nodes' Helion agents, so an alert about Jupiter has somewhere to go. `README.md` has the picture and the setup steps,
+nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has somewhere to go. `README.md` has the picture and the setup steps,
 `docs/RUNBOOK.md` the operations. Jupiter (`Sunstead/Jupiter`) and Helion
 (`Sunstead/Helion`) are usually checked out beside this repo.
 

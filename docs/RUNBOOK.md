@@ -156,7 +156,12 @@ curl -s https://ntfy.$PUBLIC_DOMAIN/v1/health            # through Caddy and Cro
   `cscli decisions list` for the phone's address before anything else.
 - **Rotating a secret:** change it in `.env` and `scripts/deploy.sh` (or
   `docker compose up -d --force-recreate ntfy`); ntfy re-applies the accounts
-  on start. Then update the token in that node's Helion channel.
+  on start. Then update the token in that node's Helion channel, or for
+  `NTFY_JUPITER_UPS_TOKEN`, in Jupiter's `.env` as `UPS_NTFY_TOKEN` (and run
+  its `scripts/install-nut.sh` again).
+- **Jupiter's power-cut messages** (`jupiter-ups`, topic `helion-jupiter-ups`)
+  come from a script, not Helion, so there's no Send test. From Jupiter:
+  `curl -H "Authorization: Bearer <UPS_NTFY_TOKEN>" -d test https://ntfy.$PUBLIC_DOMAIN/helion-jupiter-ups`.
 
 ## Can't get in
 
