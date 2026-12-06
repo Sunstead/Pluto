@@ -87,6 +87,22 @@
     }
 }
 
+# The same over HTTP/1.1: one connection to Jupiter per request in flight.
+# Over HTTP/2 every request to a site shares one connection, and a big upload
+# (a synced PDF) held up everything behind it, the web app included, for
+# minutes (Solstice, 2026-12-06).
+(jupiter_h1) {
+    reverse_proxy {$JUPITER_TS_IP}:443 {
+        header_up Host {host}
+        transport http {
+            tls
+            tls_server_name {args[0]}
+            dial_timeout 5s
+            versions 1.1
+        }
+    }
+}
+
 # CrowdSec, then the request goes to Jupiter. `route` keeps the handlers in
 # this order.
 (to_jupiter) {
@@ -153,7 +169,7 @@ notes.{$PUBLIC_DOMAIN} {
     route {
         crowdsec
         appsec @not_api
-        import jupiter notes.{$PUBLIC_DOMAIN}
+        import jupiter_h1 notes.{$PUBLIC_DOMAIN}
     }
 }
 
