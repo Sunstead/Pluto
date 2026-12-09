@@ -7,3 +7,5 @@ include:
     project_directory: .
   - path: compose/game.yml
     project_directory: .
+  - path: compose/lume.yml
+    project_directory: .

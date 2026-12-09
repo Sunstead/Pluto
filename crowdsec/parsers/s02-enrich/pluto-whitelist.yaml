@@ -30,6 +30,11 @@ whitelist:
     # Authentik (basic auth with a password is off), and app tokens are
     # random.
     - evt.Meta.target_fqdn startsWith 'files.' && evt.Meta.http_status == '401'
+    # Lume answers an expired sign-in with a 401, and dragging a colour in a
+    # page left open sends many requests a second. Its nodes and their owners
+    # can share one address with a whole campus, which a ban would shut out.
+    # Nothing guessable sits behind it: only passkeys and random keys.
+    - evt.Meta.target_fqdn startsWith 'lume.' && evt.Meta.http_status == '401'
     # The bouncer's own 403s. Once an address is banned, every request its
     # apps retry gets one, and counting those as probing renews the ban
     # for as long as the apps keep trying. An address with a decision

@@ -63,8 +63,9 @@ retain_1m_secs = 604800    # 7 days
 retain_5m_secs = 7776000   # 90 days
 
 [backups]
-# Nothing here to back up: Pluto is rebuilt from this repository, and its
-# certificates and CrowdSec state come back on their own.
+# No backup jobs here: Pluto is rebuilt from this repository, and its
+# certificates and CrowdSec state come back on their own. Lume's data is
+# copied by hand (docs/RUNBOOK.md, "Lume").
 enabled = false
 
 [tailscale]

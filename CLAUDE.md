@@ -7,17 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Pluto is the public edge for the homelab: an OVH VPS (Debian 13) that answers
 for `*.$PUBLIC_DOMAIN`, filters traffic with CrowdSec, and proxies it to Caddy
 on Jupiter over the tailnet. It also runs ntfy (`ntfy.$PUBLIC_DOMAIN`) for both
-nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has somewhere to go. `README.md` has the picture and the setup steps,
+nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has somewhere to go, and Lume's hub
+(`$LUME_DOMAIN`). `README.md` has the picture and the setup steps,
 `docs/RUNBOOK.md` the operations. Jupiter (`Sunstead/Jupiter`) and Helion
 (`Sunstead/Helion`) are usually checked out beside this repo.
 
 - `docker-compose.yml` only `include`s `compose/*.yml`: `edge.yml` (Caddy,
-  CrowdSec), `helion.yml` (the Helion agent), `notify.yml` (ntfy) and
+  CrowdSec), `helion.yml` (the Helion agent), `notify.yml` (ntfy), `lume.yml` (Lume's hub) and
   `game.yml` (HAProxy forwarding Lodestone's game-port range to Jupiter,
   `game/haproxy.cfg`).
 - `caddy/Caddyfile` has one site per public name, each `import edge` +
   `import to_jupiter <name>`, except `ntfy.$PUBLIC_DOMAIN`, which proxies to
-  ntfy on 127.0.0.1:2586 here. Caddy is built here (`caddy/Dockerfile`) with
+  ntfy on 127.0.0.1:2586 here, and `$LUME_DOMAIN`, which proxies to Lume's hub
+  on 127.0.0.1:8421. Caddy is built here (`caddy/Dockerfile`) with
   CrowdSec's `http` and `appsec` modules.
 - `host/` is the machine's own config (nftables, sshd, sysctl, Docker, apt),
   installed by `scripts/bootstrap.sh`. `scripts/deploy.sh` deploys the stack.
@@ -25,7 +27,8 @@ nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has som
   Tailscale admin console. It's the reason a compromised Pluto can only reach
   `jupiter:443`.
 - **No real domain or address is in this repo** (it's public): `.env` holds
-  `PUBLIC_DOMAIN` (the zone served here) and `HOME_DOMAIN` (Jupiter's
+  `PUBLIC_DOMAIN` (the zone served here), `LUME_DOMAIN` (Lume's whole name, in
+  another zone) and `HOME_DOMAIN` (Jupiter's
   tailnet zone), read by Compose (`${...}`), the Caddyfile (`{$...}`) and the
   agent's config (`${...}`, agent 0.12+). Docs write names as
   `photos.$PUBLIC_DOMAIN`; the tailnet policy's IP is a placeholder.
@@ -34,7 +37,7 @@ nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has som
 
 - **Nothing listens publicly except Caddy (80/443), the game proxy (the
   `LODESTONE_GAME_PORTS` range, TCP) and tailscaled (41641/udp).**
-  Caddy and the agent use host networking; CrowdSec's and ntfy's ports are
+  Caddy and the agent use host networking; CrowdSec's, ntfy's and Lume's ports are
   published on 127.0.0.1 only; the agent binds 127.0.0.1:7700 and the tailnet reaches it
   through `tailscale serve` on :7700 of Pluto's Tailscale addresses. That
   listener is a real socket: it can't be :443 (Caddy holds every address

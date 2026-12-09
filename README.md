@@ -3,7 +3,7 @@
 The public edge for the homelab. A small OVH VPS (Debian 13) that answers for
 `*.$PUBLIC_DOMAIN`, filters what comes in, and forwards the rest to Jupiter over
 the tailnet. It also runs ntfy, so notifications reach the phone even when
-Jupiter can't. The home connection never appears in DNS and has no open ports.
+Jupiter can't, and Lume's hub, which needs nothing from Jupiter. The home connection never appears in DNS and has no open ports.
 Everything here can be rebuilt from this repository.
 
 | Public name | App on Jupiter |
@@ -21,6 +21,7 @@ Everything here can be rebuilt from this repository.
 | Public name | Served here |
 | --- | --- |
 | `ntfy.$PUBLIC_DOMAIN` | ntfy, push notifications from both Helion agents to the phone |
+| `$LUME_DOMAIN` | Lume's hub: lights from anywhere. A whole name in another zone |
 
 Helion is not public; it stays on `*.$HOME_DOMAIN`, tailnet only.
 
@@ -39,7 +40,8 @@ internet ──► Pluto :80/:443   nftables: 80, 443, the game range/tcp and 41
                ├─ CrowdSec    banned address? → 403. AppSec rule matches? → 403.
                ├─ proxy ──────► tailnet (Pluto may reach jupiter:443 and the game ports)
                │                 └─► Jupiter's Caddy (*.$PUBLIC_DOMAIN, its own cert) ─► app
-               └─ ntfy.$PUBLIC_DOMAIN ─► ntfy on 127.0.0.1:2586 (this machine)
+               ├─ ntfy.$PUBLIC_DOMAIN ─► ntfy on 127.0.0.1:2586 (this machine)
+               └─ $LUME_DOMAIN ─► Lume's hub on 127.0.0.1:8421 (this machine)
 
 players ───► Pluto :30000-30049  HAProxy: per-address limits, logged
                └─ same port ──► tailnet ──► Jupiter: a Minecraft server
@@ -72,8 +74,8 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
 ## Layout
 
 - `docker-compose.yml` includes `compose/*.yml`: `edge.yml` (Caddy, CrowdSec),
-  `helion.yml` (the Helion agent), `notify.yml` (ntfy) and `game.yml` (the
-  game-port forward, configured in `game/haproxy.cfg`).
+  `helion.yml` (the Helion agent), `notify.yml` (ntfy), `lume.yml` (Lume's hub)
+  and `game.yml` (the game-port forward, configured in `game/haproxy.cfg`).
 - `caddy/`: the Caddyfile and the Dockerfile that builds Caddy with CrowdSec's
   modules.
 - `crowdsec/`: what CrowdSec reads, its whitelist and the scenarios that
@@ -129,8 +131,8 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
    `helion-pluto` and `helion-jupiter-ups` (Jupiter's power cuts, from its
    UPS script: Jupiter's `docs/POWER.md`) there.
 
-Rebuilding means doing the same again. Nothing on the old machine needs
-saving: certificates are re-issued, CrowdSec re-learns, and ntfy's accounts
+Rebuilding means doing the same again. Only Lume's data is worth saving from
+the old machine (docs/RUNBOOK.md, "Lume"). The rest comes back: certificates are re-issued, CrowdSec re-learns, and ntfy's accounts
 come from `.env` (its cache only holds messages already delivered). Remove the old
 `pluto` from the tailnet first, and update the DNS records if the IP
 changed.

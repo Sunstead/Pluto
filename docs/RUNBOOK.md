@@ -14,6 +14,9 @@ Cloudflare's proxy would end TLS before Pluto and cap uploads at 100 MB.
 | CAA | `@` | `0 issue "letsencrypt.org"` |
 | CAA | `@` | `0 issuewild "letsencrypt.org"` (Jupiter's wildcard) |
 
+`$LUME_DOMAIN` is in another zone, also on Cloudflare, and takes one record of
+its own: A (and AAAA, as above) to Pluto, **DNS only** too.
+
 No wildcard record: a name only resolves once it's meant to be public.
 
 `play` is the one name that isn't a website: Minecraft players connect to it on
@@ -28,7 +31,7 @@ Jupiter's own `*.$PUBLIC_DOMAIN` certificate comes from a DNS-01 challenge with
 its Cloudflare token, which needs **Zone > DNS > Edit** on `$PUBLIC_DOMAIN` too.
 
 A new public site: the record here, a block in `caddy/Caddyfile`, and a route
-in Jupiter's `*.$PUBLIC_DOMAIN` site (except ntfy, which is served here).
+in Jupiter's `*.$PUBLIC_DOMAIN` site (except ntfy and Lume, which are served here).
 
 ## CrowdSec
 
@@ -163,14 +166,46 @@ curl -s https://ntfy.$PUBLIC_DOMAIN/v1/health            # through Caddy and Cro
   come from a script, not Helion, so there's no Send test. From Jupiter:
   `curl -H "Authorization: Bearer <UPS_NTFY_TOKEN>" -d test https://ntfy.$PUBLIC_DOMAIN/helion-jupiter-ups`.
 
+## Lume
+
+The hub at `https://$LUME_DOMAIN` (`compose/lume.yml`). The lights' own nodes
+connect to it from outside, and keep working when it's down.
+
+```bash
+LUME_DOMAIN=$(sed -n 's/^LUME_DOMAIN=//p' .env)
+docker compose logs --tail 50 lume
+curl -s https://$LUME_DOMAIN/api/session      # through Caddy and CrowdSec
+```
+
+- **First start:** the log has a single-use link, good for 10 minutes, that
+  makes the owner's account. `docker compose restart lume` makes a new one for
+  as long as there is no account.
+- **A copy of its data** (accounts, sharing, and what was set up on the hub).
+  Take one before a new version or a rebuild. It holds sign-in keys, so move it
+  off Pluto and keep it private.
+  ```bash
+  umask 077
+  docker compose stop lume
+  docker compose run --rm --no-deps -T --entrypoint tar lume -C /var/lib/lume -c . > ~/lume.tar
+  docker compose start lume
+  ```
+- **Putting it back**, with the same `LUME_DOMAIN`:
+  ```bash
+  docker compose stop lume
+  docker compose run --rm --no-deps -T --entrypoint tar lume -C /var/lib/lume -x < ~/lume.tar
+  docker compose up -d lume
+  ```
+- **Without a copy**, the owner makes a new account and pairs each node again.
+  Lights, themes and automations on the nodes are still there.
+
 ## Can't get in
 
 - **SSH over the tailnet fails:** the OVH control panel's KVM console logs in
   with the password bootstrap.sh had you set. Then `sudo tailscale status`,
   `sudo systemctl status tailscaled ssh`.
 - **No console password, or the system won't boot:** OVH rescue mode, mount
-  the disk, fix it from there. Or rebuild (README.md); nothing on Pluto is
-  irreplaceable.
+  the disk, fix it from there. Or rebuild (README.md). Only Lume's data is
+  worth saving first ("Lume" above).
 - **Locked yourself out with the firewall:** from the console,
   `sudo nft delete table inet pluto` opens everything again until the next
   boot or `sudo systemctl restart nftables`.
