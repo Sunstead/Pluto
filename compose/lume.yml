@@ -1,0 +1,40 @@
+# Lume's hub: smart lights from anywhere, public at ${LUME_DOMAIN}. Nodes (a
+# Raspberry Pi next to the lights) connect out to it over HTTPS like any
+# visitor, so nothing is open where they are. They keep working without it.
+# It lives here rather than on Jupiter because it needs nothing from there and
+# the tailnet has no part in it.
+volumes:
+  # Accounts, sharing, and what was set up on the hub. The one thing on Pluto
+  # worth a copy: docs/RUNBOOK.md, "Lume".
+  lume_data:
+networks:
+  # Its own, so it can't reach CrowdSec or ntfy.
+  lume:
+services:
+  lume:
+    # Compiled from a private repository; the image is public, so there's no
+    # token here.
+    image: ghcr.io/sunstead/lume:0.2.0
+    command:
+      - hub
+      # Every address inside the container. `ports` below decides who gets in.
+      - --listen=0.0.0.0
+      # Caddy (and only Caddy, on loopback) sets X-Forwarded-For, so the limit
+      # on sign-in tries applies per visitor.
+      - --behind-proxy
+      # Passkeys and paired nodes are tied to this name: changing it means
+      # setting both up again.
+      - --origin=https://${LUME_DOMAIN:?set LUME_DOMAIN in .env}
+    networks: [lume]
+    ports:
+      - "127.0.0.1:8421:8421"
+    volumes:
+      - lume_data:/var/lib/lume
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    labels:
+      helion.service: lume
+      helion.service.description: Lights from anywhere
+      helion.service.url: https://${LUME_DOMAIN}

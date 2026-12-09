@@ -7,7 +7,8 @@
 # certificate, which is verified here.
 #
 # Adding a public site: a DNS record (docs/RUNBOOK.md), a block below, and a
-# matching route in Jupiter's *.{$PUBLIC_DOMAIN} site.
+# matching route in Jupiter's *.{$PUBLIC_DOMAIN} site. The last two sites, ntfy
+# and Lume, run on this machine instead.
 
 {
     # No ACME email: Let's Encrypt no longer mails expiry warnings, and
@@ -207,7 +208,7 @@ dav.{$PUBLIC_DOMAIN} {
     }
 }
 
-# ntfy: the one site served here rather than on Jupiter (compose/notify.yml),
+# ntfy: served here rather than on Jupiter (compose/notify.yml),
 # so a notification that Jupiter is down still has somewhere to go. CrowdSec
 # and AppSec as for the rest; publishes are small JSON bodies.
 ntfy.{$PUBLIC_DOMAIN} {
@@ -216,5 +217,22 @@ ntfy.{$PUBLIC_DOMAIN} {
         crowdsec
         appsec
         reverse_proxy 127.0.0.1:2586
+    }
+}
+
+# Lume's hub, also served here (compose/lume.yml), under a name of its own
+# rather than one in PUBLIC_DOMAIN. Browsers and nodes each hold a WebSocket
+# open on /api/fleet, which Caddy passes through.
+# No AppSec on changes through the API, as on atlas. above: their bodies are
+# names people chose, and dragging a colour sends many a second. They all need
+# a sign-in, except pairing a node, which keeps AppSec. CrowdSec's decisions
+# apply to everything.
+{$LUME_DOMAIN} {
+    import edge
+    @not_change expression !(path('/api/fleet/*') && !path('/api/fleet/pair') && !method('GET', 'HEAD'))
+    route {
+        crowdsec
+        appsec @not_change
+        reverse_proxy 127.0.0.1:8421
     }
 }

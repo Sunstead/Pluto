@@ -25,6 +25,8 @@ services:
       # ({$HOME_DOMAIN}); nothing starts without them (.env.example).
       PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}
       HOME_DOMAIN: ${HOME_DOMAIN:?set HOME_DOMAIN in .env}
+      # Lume's whole name, which is in another zone (compose/lume.yml).
+      LUME_DOMAIN: ${LUME_DOMAIN:?set LUME_DOMAIN in .env}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data                  # certificates and ACME account
