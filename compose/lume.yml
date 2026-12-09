@@ -14,7 +14,7 @@ services:
   lume:
     # Compiled from a private repository; the image is public, so there's no
     # token here.
-    image: ghcr.io/sunstead/lume:0.2.0
+    image: ghcr.io/sunstead/lume:0.3.0
     command:
       - hub
       # Every address inside the container. `ports` below decides who gets in.
