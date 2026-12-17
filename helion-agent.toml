@@ -134,3 +134,7 @@ url = "https://helion.${HOME_DOMAIN}"
 # Public traffic goes on to this peer (helion.${PUBLIC_DOMAIN} is served by
 # its agent; this node's part is mounted under /_node/pluto).
 upstream = true
+# Jupiter's read-only public listener. The app learns it from this node's
+# /v1/peers, so a device off the tailnet still reaches Jupiter, and this
+# node's own /_node/pluto path then resolves on the same name.
+public_url = "https://helion.${PUBLIC_DOMAIN}"
