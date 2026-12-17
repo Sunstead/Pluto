@@ -6,6 +6,12 @@
 node_name = "pluto"
 node_description = "Public edge"
 
+# Where this node sits in the app's picture of the cluster: an edge faces the
+# internet and passes traffic on. public_domains are the names it answers for;
+# a service whose address is under one is shown as reached through Pluto.
+node_role = "edge"
+public_domains = ["${PUBLIC_DOMAIN}"]
+
 # Same as Jupiter: admins can start, stop and restart containers from the app.
 # The agent always refuses to act on its own container. Must sit above the
 # first [section].
@@ -35,6 +41,17 @@ admin_groups = ["homelab-admins"]
 # The web UI comes from Jupiter's agent, so it calls this one cross-origin.
 # The desktop app's origins are built in.
 extra_origins = ["https://helion.${HOME_DOMAIN}"]
+
+[public]
+# A second, read-only listener, on loopback like the first. Caddy mounts it on
+# helion.${PUBLIC_DOMAIN} under /_node/pluto/v1/* (caddy/Caddyfile), where the
+# web UI Jupiter's agent serves reads this node. Whoever signs in there can
+# only read, and logs aren't served. Sign-in on the public name goes through
+# auth.${PUBLIC_DOMAIN}, so its tokens name that issuer, not the one above;
+# the keys are fetched through this machine's own Caddy (extra_hosts in
+# compose/helion.yml).
+bind = "127.0.0.1:7701"
+issuer = "https://auth.${PUBLIC_DOMAIN}/application/o/helion/"
 
 [host]
 interval_ms = 1000
@@ -114,3 +131,6 @@ path = "/var/lib/helion-agent/state.db"
 [[peers]]
 name = "jupiter"
 url = "https://helion.${HOME_DOMAIN}"
+# Public traffic goes on to this peer (helion.${PUBLIC_DOMAIN} is served by
+# its agent; this node's part is mounted under /_node/pluto).
+upstream = true
