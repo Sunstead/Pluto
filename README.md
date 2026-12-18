@@ -13,6 +13,7 @@ Everything here can be rebuilt from this repository.
 | `files.$PUBLIC_DOMAIN` | OpenCloud |
 | `git.$PUBLIC_DOMAIN` | Gitea (HTTPS only) |
 | `atlas.$PUBLIC_DOMAIN` | Atlas |
+| `helion.$PUBLIC_DOMAIN` | Helion, read-only: the dashboard from Jupiter's agent, with Pluto's own agent under `/_node/pluto` |
 | `notes.$PUBLIC_DOMAIN` | Solstice: the web app and the desktop apps' sync |
 | `lodestone.$PUBLIC_DOMAIN` | Lodestone: Minecraft servers (the web UI) |
 | `dav.$PUBLIC_DOMAIN` | Radicale: calendars, contacts and tasks over CalDAV and CardDAV |
@@ -23,7 +24,10 @@ Everything here can be rebuilt from this repository.
 | `ntfy.$PUBLIC_DOMAIN` | ntfy, push notifications from both Helion agents to the phone |
 | `$LUME_DOMAIN` | Lume's hub: lights from anywhere. A whole name in another zone |
 
-Helion is not public; it stays on `*.$HOME_DOMAIN`, tailnet only.
+Helion is public only for reading: `helion.$PUBLIC_DOMAIN` serves the dashboard
+through each agent's read-only listener, signed in through Authentik, and
+nothing can be changed there. Changing things (the agents' actions, settings)
+stays on `*.$HOME_DOMAIN` and Pluto's tailnet address, tailnet only.
 
 **Why ntfy is here, not on Jupiter:** a notification that Jupiter is down
 (or that the house lost power) needs a server that isn't Jupiter, and the
@@ -40,6 +44,7 @@ internet ──► Pluto :80/:443   nftables: 80, 443, the game range/tcp and 41
                ├─ CrowdSec    banned address? → 403. AppSec rule matches? → 403.
                ├─ proxy ──────► tailnet (Pluto may reach jupiter:443 and the game ports)
                │                 └─► Jupiter's Caddy (*.$PUBLIC_DOMAIN, its own cert) ─► app
+               ├─ helion.$PUBLIC_DOMAIN/_node/pluto/v1/* ─► Helion agent, read-only, on 127.0.0.1:7701 (this machine)
                ├─ ntfy.$PUBLIC_DOMAIN ─► ntfy on 127.0.0.1:2586 (this machine)
                └─ $LUME_DOMAIN ─► Lume's hub on 127.0.0.1:8421 (this machine)
 
@@ -121,7 +126,8 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
    ```
 5. **DNS** at Cloudflare: the records in [docs/RUNBOOK.md](docs/RUNBOOK.md#dns).
    Caddy gets each certificate as soon as its name resolves here.
-6. **Helion:** Add node `https://pluto.<tailnet>.ts.net:7700`. On Pluto's node, add
+6. **Helion:** `helion.$PUBLIC_DOMAIN` needs its DNS record before the deploy that
+   adds it (above), or Caddy can't get its certificate. Add node `https://pluto.<tailnet>.ts.net:7700`. On Pluto's node, add
    HTTP uptime checks for the public names, and an ntfy channel: server
    `http://127.0.0.1:2586`, topic `helion-pluto`, token `NTFY_PLUTO_TOKEN`.
    Jupiter's channel uses `https://ntfy.$PUBLIC_DOMAIN`, topic `helion-jupiter`,

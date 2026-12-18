@@ -3,14 +3,24 @@ services:
     # Pinned to the same release as Jupiter's (Jupiter/compose/helion.yml):
     # each release pairs with its helion-agent.toml, and a newer or older agent
     # refuses a config it does not understand. Bump both together.
-    image: ghcr.io/sunstead/helion-agent:0.16.0
+    image: ghcr.io/sunstead/helion-agent:0.17.0
     container_name: helion-agent
     restart: unless-stopped
 
     # Required: the agent reads host network stats from /proc/net/dev, which is
-    # per network namespace. It binds 127.0.0.1:7700 only (helion-agent.toml);
-    # the tailnet reaches it through `tailscale serve` (scripts/bootstrap.sh).
+    # per network namespace. It binds 127.0.0.1:7700 and 127.0.0.1:7701 only
+    # (helion-agent.toml); the tailnet reaches :7700 through `tailscale serve`
+    # (scripts/bootstrap.sh), and Caddy reaches :7701, the read-only listener
+    # for helion.${PUBLIC_DOMAIN}, over loopback.
     network_mode: host
+
+    # With host networking this container resolves names like the host does,
+    # and auth.${PUBLIC_DOMAIN} resolves to this machine's own public address:
+    # fetching the public issuer's signing keys would leave and come back in
+    # through the firewall. Caddy listens right here on 443 with the real
+    # certificate and proxies the name to Jupiter, so go to it directly.
+    extra_hosts:
+      - "auth.${PUBLIC_DOMAIN}:127.0.0.1"
 
     read_only: true                       # rootfs immutable; SQLite is on the named volume
     cap_drop: [ALL]                       # :7700 is above 1024, so no CAP_NET_BIND_SERVICE
@@ -21,7 +31,8 @@ services:
     environment:
       HELION_AGENT_CONFIG: /etc/helion-agent/agent.toml
       HELION_NODE_NAME: pluto
-      # Named as ${HOME_DOMAIN} in helion-agent.toml (agent 0.12 and later).
+      # Named as ${...} in helion-agent.toml (agent 0.12 and later).
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN}
       HOME_DOMAIN: ${HOME_DOMAIN}
       # The secret sent with its heartbeats to Jupiter's agent ([[peers]] in
       # helion-agent.toml). Compose refuses to start without it, before the

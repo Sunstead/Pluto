@@ -158,6 +158,32 @@ atlas.{$PUBLIC_DOMAIN} {
     }
 }
 
+# Helion, read-only. The web UI and Jupiter's data come from Jupiter's agent
+# (its public listener, :7701); this machine's own agent is mounted under
+# /_node/pluto, and only its /v1 routes, with the prefix stripped. Both
+# listeners only ever read, so AppSec adds little, but it and CrowdSec run as
+# on the other sites. The dashboard holds server-sent event streams open for
+# hours: Caddy flushes text/event-stream as it comes, nothing here compresses
+# or buffers responses, and the response timeouts stay unset (the global
+# options set none, by design: no body limits or timeouts). The app sends its
+# token in a header on this path, never in the address, so access logs hold no
+# credentials.
+helion.{$PUBLIC_DOMAIN} {
+    import edge
+    @pluto path /_node/pluto/v1/*
+    route {
+        crowdsec
+        appsec
+        handle @pluto {
+            uri strip_prefix /_node/pluto
+            reverse_proxy 127.0.0.1:7701
+        }
+        handle {
+            import jupiter helion.{$PUBLIC_DOMAIN}
+        }
+    }
+}
+
 # Solstice: the web app, and the desktop apps' sync (a WebSocket on /v1/sync).
 notes.{$PUBLIC_DOMAIN} {
     import edge
