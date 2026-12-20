@@ -9,13 +9,17 @@ Cloudflare's proxy would end TLS before Pluto and cap uploads at 100 MB.
 
 | Type | Name | Value |
 | --- | --- | --- |
-| A | `auth`, `photos`, `files`, `git`, `atlas`, `notes`, `lodestone`, `dav`, `play`, `ntfy` | Pluto's IPv4 |
-| AAAA | the same ten | Pluto's IPv6, once `curl -6 https://photos.$PUBLIC_DOMAIN` works from a v6 network |
+| A | `auth`, `photos`, `files`, `git`, `atlas`, `helion`, `notes`, `lodestone`, `dav`, `play`, `ntfy` | Pluto's IPv4 |
+| AAAA | the same eleven | Pluto's IPv6, once `curl -6 https://photos.$PUBLIC_DOMAIN` works from a v6 network |
 | CAA | `@` | `0 issue "letsencrypt.org"` |
 | CAA | `@` | `0 issuewild "letsencrypt.org"` (Jupiter's wildcard) |
 
 `$LUME_DOMAIN` is in another zone, also on Cloudflare, and takes one record of
 its own: A (and AAAA, as above) to Pluto, **DNS only** too.
+
+`helion` is new with Helion 0.17: add its record before deploying the Caddyfile
+that serves it, or Caddy can't get a certificate for it (the other sites keep
+working; it retries once the record exists).
 
 No wildcard record: a name only resolves once it's meant to be public.
 
