@@ -202,6 +202,30 @@ curl -s https://$LUME_DOMAIN/api/session      # through Caddy and CrowdSec
 - **Without a copy**, the owner makes a new account and pairs each node again.
   Lights, themes and automations on the nodes are still there.
 
+## The release key
+
+An SSH key without a passphrase, for releases from one computer. sshd runs
+`scripts/release-key.sh` for every login with it, so it can only do this:
+
+```bash
+ssh -i ~/.ssh/pluto-release -o IdentitiesOnly=yes <admin>@pluto check
+ssh -i ~/.ssh/pluto-release -o IdentitiesOnly=yes <admin>@pluto backup-lume 1.2.3 > hub-before-1.2.3.tar
+ssh -i ~/.ssh/pluto-release -o IdentitiesOnly=yes <admin>@pluto deploy <commit on main>
+```
+
+- **Before a deploy:** `check` lists every commit that `deploy` would bring,
+  not only Lume's. `deploy` takes the commit you looked at, and refuses if main
+  has moved since.
+- **It isn't harmless.** Whoever has the file, on that computer's tailnet
+  address, can copy Lume's data, which holds sign-in keys, and stop Lume while
+  it's copied. They can't open a shell, a tunnel or another file.
+- **Its line** in the admin account's `~/.ssh/authorized_keys` (only there, not
+  in this repository). Everything before the key matters:
+  ```
+  restrict,from="<the computer's tailnet addresses>",command="/opt/pluto/scripts/release-key.sh" ssh-ed25519 ...
+  ```
+- **Turning it off:** delete that line.
+
 ## Can't get in
 
 - **SSH over the tailnet fails:** the OVH control panel's KVM console logs in
