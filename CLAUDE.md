@@ -48,6 +48,9 @@ nodes' Helion agents and Jupiter's UPS script, so an alert about Jupiter has som
 - **Pluto holds no DNS credentials and no GitHub token.** Certificates come
   from HTTP/TLS-ALPN challenges; deploys are `scripts/deploy.sh` by hand. Keep
   it that way.
+- **The release key has no passphrase**, so `scripts/release-key.sh` is all that
+  limits it (RUNBOOK, "The release key"). Add nothing there that takes a path, a
+  command or a service name.
 - **The tailnet policy is the containment.** Pluto (`tag:pluto`) may reach
   `jupiter:443` and the game-port range, and nothing else. The game proxy
   forwards only that range, never RCON, query or SSH; the range lives in
