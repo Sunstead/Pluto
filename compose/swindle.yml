@@ -1,0 +1,37 @@
+# Swindle Games' game server (Colyseus), public at every name in
+# ${SWINDLE_DOMAINS}. The website itself is on Cloudflare Pages; browsers call
+# this for lobbies and games, over HTTPS and WebSockets.
+# It keeps everything in memory: a restart ends the games being played, and
+# there is nothing to back up. One container has to serve every name, since a
+# lobby only exists in the process that made it.
+networks:
+  # Its own, so it can't reach CrowdSec, ntfy or Lume.
+  swindle:
+services:
+  swindle:
+    # Private, and in no registry: its repository's GitHub Actions builds it
+    # and sends it here (scripts/receive-swindle.sh).
+    image: swindle-server:local
+    pull_policy: never
+    networks: [swindle]
+    # Loopback only: Caddy (host network) is the one client.
+    ports:
+      - "127.0.0.1:2567:2567"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # About 30 MB when idle. Anyone can open lobbies, so it gets a ceiling:
+    # running out takes this container down, not the edge.
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2567/__healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    labels:
+      helion.service: swindle
+      helion.service.description: Swindle Games' game server
+      # No registry to check.
+      helion.update: "off"

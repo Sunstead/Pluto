@@ -27,6 +27,8 @@ services:
       HOME_DOMAIN: ${HOME_DOMAIN:?set HOME_DOMAIN in .env}
       # Lume's whole name, which is in another zone (compose/lume.yml).
       LUME_DOMAIN: ${LUME_DOMAIN:?set LUME_DOMAIN in .env}
+      # The game server's names, a comma-separated list (compose/swindle.yml).
+      SWINDLE_DOMAINS: ${SWINDLE_DOMAINS:?set SWINDLE_DOMAINS in .env}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data                  # certificates and ACME account

@@ -12,6 +12,9 @@
 		// Pluto joins with a pre-approved, single-use auth key carrying this
 		// tag (scripts/bootstrap.sh). Tagged devices don't expire.
 		"tag:pluto": ["autogroup:admin"],
+		// Swindle Games' GitHub Actions, on the tailnet for the minute it takes
+		// to send Pluto a new version (docs/RUNBOOK.md, "Swindle Games").
+		"tag:swindle-ci": ["autogroup:admin"],
 	},
 
 	"hosts": {
@@ -33,6 +36,10 @@
 		// Minecraft servers only: RCON listens on Jupiter's 127.0.0.1, and the
 		// range is LODESTONE_GAME_PORTS on both machines.
 		{"src": ["tag:pluto"], "dst": ["jupiter"], "ip": ["tcp:443", "tcp:30000-30049"]},
+
+		// Swindle Games' GitHub Actions: SSH to Pluto, where its key can only
+		// run scripts/receive-swindle.sh.
+		{"src": ["tag:swindle-ci"], "dst": ["tag:pluto"], "ip": ["tcp:22"]},
 	],
 
 	// Tailscale SSH, unchanged from the default. Pluto uses plain OpenSSH
@@ -67,6 +74,12 @@
 			"src":    "tag:pluto",
 			"proto":  "udp",
 			"deny":   ["jupiter:30000"],
+		},
+		{
+			"src":    "tag:swindle-ci",
+			"proto":  "tcp",
+			"accept": ["tag:pluto:22"],
+			"deny":   ["tag:pluto:443", "tag:pluto:7700", "jupiter:22", "jupiter:443"],
 		},
 	],
 }

@@ -15,7 +15,8 @@ Cloudflare's proxy would end TLS before Pluto and cap uploads at 100 MB.
 | CAA | `@` | `0 issuewild "letsencrypt.org"` (Jupiter's wildcard) |
 
 `$LUME_DOMAIN` is in another zone, also on Cloudflare, and takes one record of
-its own: A (and AAAA, as above) to Pluto, **DNS only** too.
+its own: A (and AAAA, as above) to Pluto, **DNS only** too. So does each name in
+`$SWINDLE_DOMAINS`.
 
 `helion` is new with Helion 0.17: add its record before deploying the Caddyfile
 that serves it, or Caddy can't get a certificate for it (the other sites keep
@@ -35,7 +36,7 @@ Jupiter's own `*.$PUBLIC_DOMAIN` certificate comes from a DNS-01 challenge with
 its Cloudflare token, which needs **Zone > DNS > Edit** on `$PUBLIC_DOMAIN` too.
 
 A new public site: the record here, a block in `caddy/Caddyfile`, and a route
-in Jupiter's `*.$PUBLIC_DOMAIN` site (except ntfy and Lume, which are served here).
+in Jupiter's `*.$PUBLIC_DOMAIN` site (except ntfy, Lume and Swindle Games, which are served here).
 
 ## CrowdSec
 
@@ -201,6 +202,40 @@ curl -s https://$LUME_DOMAIN/api/session      # through Caddy and CrowdSec
   ```
 - **Without a copy**, the owner makes a new account and pairs each node again.
   Lights, themes and automations on the nodes are still there.
+
+## Swindle Games
+
+The game server at every name in `$SWINDLE_DOMAINS` (`compose/swindle.yml`). The
+website is on Cloudflare Pages, built with those names: it tries the first, then
+the second, for players whose network blocks one.
+
+```bash
+docker compose ps swindle          # healthy?
+docker compose logs --tail 50 swindle
+curl -s -o /dev/null -w '%{http_code}\n' https://<name>/__healthcheck    # 200
+```
+
+- **Restarting it ends every game being played.** Lobbies live in its memory.
+  Deploys only recreate it when its image or `compose/swindle.yml` changes.
+  Restarting Caddy only drops connections, and players' browsers reconnect.
+- **A new version** arrives by itself: a push to `master` in its repository that
+  changes the server runs the tests, builds the image, joins the tailnet as
+  `tag:swindle-ci` and sends it to `scripts/receive-swindle.sh`. One that isn't
+  healthy within 90 s is replaced by the version before it, and the workflow fails.
+- **By hand:** run that repository's CI workflow from GitHub's Actions page. A
+  new Pluto needs that before its first `scripts/deploy.sh`, since the image is
+  private and in no registry.
+- **What GitHub holds:** an SSH key that can only run `receive-swindle.sh`, so at
+  worst it replaces what runs in this one container. No stored Tailscale secret:
+  the tailnet trusts that repository's `master` branch (admin console > Trust
+  credentials), and the policy lets it reach Pluto's port 22 only. Pluto still
+  holds nothing of GitHub's. The key's line in `~/.ssh/authorized_keys`; delete it
+  to turn this off:
+  ```
+  restrict,command="/opt/pluto/scripts/receive-swindle.sh" ssh-ed25519 ...
+  ```
+- **Another name:** point its DNS record here first, then add it to
+  `SWINDLE_DOMAINS` in `.env` and run `docker compose up -d caddy`.
 
 ## The release key
 

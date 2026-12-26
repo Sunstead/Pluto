@@ -9,3 +9,5 @@ include:
     project_directory: .
   - path: compose/lume.yml
     project_directory: .
+  - path: compose/swindle.yml
+    project_directory: .

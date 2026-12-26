@@ -3,7 +3,8 @@
 The public edge for the homelab. A small OVH VPS (Debian 13) that answers for
 `*.$PUBLIC_DOMAIN`, filters what comes in, and forwards the rest to Jupiter over
 the tailnet. It also runs ntfy, so notifications reach the phone even when
-Jupiter can't, and Lume's hub, which needs nothing from Jupiter. The home connection never appears in DNS and has no open ports.
+Jupiter can't, and Lume's hub and Swindle Games'
+game server, which need nothing from Jupiter. The home connection never appears in DNS and has no open ports.
 Everything here can be rebuilt from this repository.
 
 | Public name | App on Jupiter |
@@ -23,6 +24,7 @@ Everything here can be rebuilt from this repository.
 | --- | --- |
 | `ntfy.$PUBLIC_DOMAIN` | ntfy, push notifications from both Helion agents to the phone |
 | `$LUME_DOMAIN` | Lume's hub: lights from anywhere. A whole name in another zone |
+| `$SWINDLE_DOMAINS` | Swindle Games' game server, under several whole names. Its website is on Cloudflare Pages |
 
 Helion is public only for reading: `helion.$PUBLIC_DOMAIN` serves the dashboard
 through each agent's read-only listener, signed in through Authentik, and
@@ -46,7 +48,8 @@ internet ──► Pluto :80/:443   nftables: 80, 443, the game range/tcp and 41
                │                 └─► Jupiter's Caddy (*.$PUBLIC_DOMAIN, its own cert) ─► app
                ├─ helion.$PUBLIC_DOMAIN/_node/pluto/v1/* ─► Helion agent, read-only, on 127.0.0.1:7701 (this machine)
                ├─ ntfy.$PUBLIC_DOMAIN ─► ntfy on 127.0.0.1:2586 (this machine)
-               └─ $LUME_DOMAIN ─► Lume's hub on 127.0.0.1:8421 (this machine)
+               ├─ $LUME_DOMAIN ─► Lume's hub on 127.0.0.1:8421 (this machine)
+               └─ $SWINDLE_DOMAINS ─► Swindle Games on 127.0.0.1:2567 (this machine)
 
 players ───► Pluto :30000-30049  HAProxy: per-address limits, logged
                └─ same port ──► tailnet ──► Jupiter: a Minecraft server
@@ -79,8 +82,8 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
 ## Layout
 
 - `docker-compose.yml` includes `compose/*.yml`: `edge.yml` (Caddy, CrowdSec),
-  `helion.yml` (the Helion agent), `notify.yml` (ntfy), `lume.yml` (Lume's hub)
-  and `game.yml` (the game-port forward, configured in `game/haproxy.cfg`).
+  `helion.yml` (the Helion agent), `notify.yml` (ntfy), `lume.yml` (Lume's hub),
+  `swindle.yml` (Swindle Games' game server) and `game.yml` (the game-port forward, configured in `game/haproxy.cfg`).
 - `caddy/`: the Caddyfile and the Dockerfile that builds Caddy with CrowdSec's
   modules.
 - `crowdsec/`: what CrowdSec reads, its whitelist and the scenarios that
@@ -124,6 +127,7 @@ your devices ──► tailnet ──► pluto:22                     SSH, keys 
    cp .env.example .env    # fill it in; the comments say how
    scripts/deploy.sh
    ```
+   Swindle Games' private image has to arrive first (docs/RUNBOOK.md, "Swindle Games").
 5. **DNS** at Cloudflare: the records in [docs/RUNBOOK.md](docs/RUNBOOK.md#dns).
    Caddy gets each certificate as soon as its name resolves here.
 6. **Helion:** `helion.$PUBLIC_DOMAIN` needs its DNS record before the deploy that

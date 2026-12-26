@@ -7,8 +7,8 @@
 # certificate, which is verified here.
 #
 # Adding a public site: a DNS record (docs/RUNBOOK.md), a block below, and a
-# matching route in Jupiter's *.{$PUBLIC_DOMAIN} site. The last two sites, ntfy
-# and Lume, run on this machine instead.
+# matching route in Jupiter's *.{$PUBLIC_DOMAIN} site. The last three sites,
+# ntfy, Lume and Swindle Games, run on this machine instead.
 
 {
     # No ACME email: Let's Encrypt no longer mails expiry warnings, and
@@ -260,5 +260,19 @@ ntfy.{$PUBLIC_DOMAIN} {
         crowdsec
         appsec @not_change
         reverse_proxy 127.0.0.1:8421
+    }
+}
+
+# Swindle Games' game server, also served here (compose/swindle.yml), under
+# every name in SWINDLE_DOMAINS: some players' networks block one of them. The
+# website is elsewhere (Cloudflare Pages) and calls this cross-origin; the
+# server answers CORS itself. Joining is a small JSON POST, and the game is a
+# WebSocket that stays open, whose messages AppSec doesn't see.
+{$SWINDLE_DOMAINS} {
+    import edge
+    route {
+        crowdsec
+        appsec
+        reverse_proxy 127.0.0.1:2567
     }
 }
