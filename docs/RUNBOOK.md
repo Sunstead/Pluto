@@ -222,6 +222,13 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<name>/__healthcheck    # 200
   changes the server runs the tests, builds the image, joins the tailnet as
   `tag:swindle-ci` and sends it to `scripts/receive-swindle.sh`. One that isn't
   healthy within 90 s is replaced by the version before it, and the workflow fails.
+- **Statistics and switches:** it sends anonymous statistics to its admin service on
+  Jupiter (`swindle.$HOME_DOMAIN`, tailnet only) with `SWINDLE_INSIGHTS_TOKEN`, and follows
+  that service's switches. Can it get there? This should print 200:
+  ```bash
+  docker compose exec swindle node -e 'fetch(process.env.INSIGHTS_URL + "/healthz").then((r) => console.log(r.status), (e) => console.log(e.cause ?? e))'
+  ```
+  Nothing is kept here, and games don't notice when it's away.
 - **By hand:** run that repository's CI workflow from GitHub's Actions page. A
   new Pluto needs that before its first `scripts/deploy.sh`, since the image is
   private and in no registry.

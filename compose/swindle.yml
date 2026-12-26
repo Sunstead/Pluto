@@ -13,6 +13,19 @@ services:
     # and sends it here (scripts/receive-swindle.sh).
     image: swindle-server:local
     pull_policy: never
+    environment:
+      # Where its anonymous statistics go, and the switches it follows: Swindle
+      # Games' admin service on Jupiter (Jupiter/compose/swindle.yml). Nothing
+      # is kept here. While Jupiter is away it holds a few thousand events in
+      # memory and then drops the oldest; games never wait for it. Without a
+      # token it plays on and sends nothing.
+      INSIGHTS_URL: https://swindle.${HOME_DOMAIN}
+      INSIGHTS_TOKEN: ${SWINDLE_INSIGHTS_TOKEN:-}
+    # Straight to Jupiter's Caddy over the tailnet, whatever DNS says. The
+    # packets leave through the host's tailscale0, as Pluto (tag:pluto), which
+    # the tailnet policy lets reach jupiter:443.
+    extra_hosts:
+      - "swindle.${HOME_DOMAIN}:${JUPITER_TS_IP}"
     networks: [swindle]
     # Loopback only: Caddy (host network) is the one client.
     ports:

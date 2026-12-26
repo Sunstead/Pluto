@@ -268,11 +268,19 @@ ntfy.{$PUBLIC_DOMAIN} {
 # website is elsewhere (Cloudflare Pages) and calls this cross-origin; the
 # server answers CORS itself. Joining is a small JSON POST, and the game is a
 # WebSocket that stays open, whose messages AppSec doesn't see.
+#
+# /telemetry takes anonymous statistics and players' feedback. Not in the access
+# log, so they can't be matched to an address later. No AppSec either, as on
+# notes. above: error messages and comments can look like an attack, and two
+# would ban the player. The game server limits requests per address itself.
 {$SWINDLE_DOMAINS} {
     import edge
+    @telemetry path /telemetry
+    log_skip @telemetry
+    @not_telemetry not path /telemetry
     route {
         crowdsec
-        appsec
+        appsec @not_telemetry
         reverse_proxy 127.0.0.1:2567
     }
 }
