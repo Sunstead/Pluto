@@ -269,7 +269,7 @@ ntfy.{$PUBLIC_DOMAIN} {
 # server answers CORS itself. Joining is a small JSON POST, and the game is a
 # WebSocket that stays open, whose messages AppSec doesn't see.
 #
-# /telemetry takes anonymous statistics and players' feedback. Not in the access
+# /telemetry takes statistics and players' feedback. Not in the access
 # log, so they can't be matched to an address later. No AppSec either, as on
 # notes. above: error messages and comments can look like an attack, and two
 # would ban the player. The game server limits requests per address itself.

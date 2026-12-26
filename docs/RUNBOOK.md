@@ -222,7 +222,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<name>/__healthcheck    # 200
   changes the server runs the tests, builds the image, joins the tailnet as
   `tag:swindle-ci` and sends it to `scripts/receive-swindle.sh`. One that isn't
   healthy within 90 s is replaced by the version before it, and the workflow fails.
-- **Statistics and switches:** it sends anonymous statistics to its admin service on
+- **Statistics and switches:** it sends its statistics to its admin service on
   Jupiter (`swindle.$HOME_DOMAIN`, tailnet only) with `SWINDLE_INSIGHTS_TOKEN`, and follows
   that service's switches. Can it get there? This should print 200:
   ```bash

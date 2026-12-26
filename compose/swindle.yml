@@ -14,7 +14,7 @@ services:
     image: swindle-server:local
     pull_policy: never
     environment:
-      # Where its anonymous statistics go, and the switches it follows: Swindle
+      # Where its statistics go, and the switches it follows: Swindle
       # Games' admin service on Jupiter (Jupiter/compose/swindle.yml). Nothing
       # is kept here. While Jupiter is away it holds a few thousand events in
       # memory and then drops the oldest; games never wait for it. Without a
